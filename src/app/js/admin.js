@@ -2569,6 +2569,24 @@ angular.module('myApp')
             saveSlices(ordersToUpdate);
           });
           };
+
+    this.fixWholesaleOrders = function () {
+      api.queryWholesaleOrders(['orderStatus'])
+          .then(function(orders) {
+            console.log(orders.length+' orders read');
+            var ordersToChange = orders.filter(function(ord) {
+              return ord.properties.orderStatus === 2;
+            });
+            console.log(ordersToChange.length+' orders with status 2');
+            ordersToChange.forEach(function(ord) {
+              ord.properties.orderStatus = 3;
+            });
+            api.saveObjects(ordersToChange)
+                .then(function(){
+                  console.log('done');
+                });
+          });
+    };
     // end conversions
      */
 

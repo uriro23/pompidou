@@ -202,6 +202,15 @@ angular.module('myApp')
       return query(orderQuery);
     };
 
+    this.queryWholesaleOrders = function (fields) {
+      var orderQuery = new Parse.Query(Order);
+      orderQuery.equalTo('isWholesaleEvent', true);
+      if (fields) {
+        orderQuery.select(fields);
+      }
+      return query(orderQuery);
+    };
+
     this.queryTemplateOrders = function (fields) {
     var orderQuery = new Parse.Query(Order);
     orderQuery.exists('template');
