@@ -837,7 +837,9 @@ angular.module('myApp')
 
     // main block
 
-    if (window.location.href.indexOf('localhost') === -1) { // not localhost meaning prod
+    console.log( 'runniing from '+window.location.href);
+    if (window.location.href.indexOf('localhost') === -1 &&
+        window.location.href.indexOf('pompidou-test') === -1) { // not test meaning prod
       this.setEnvironment('prod');
     } else {
       this.setEnvironment('test');
