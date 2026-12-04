@@ -5,7 +5,8 @@
     <span>אירועים בשנת</span>&nbsp;<span>{{orderListModel.queryYear}}</span>
   </span>
   <span ng-show="orderListModel.queryType==='sales'">מכירת אירועים</span>
-  <span ng-show="orderListModel.queryType==='templates'">רשימת תבניות</span>&nbsp;&nbsp;
+  <span ng-show="orderListModel.queryType==='templates'">רשימת תבניות</span>&nbsp;
+  <span ng-show="orderListModel.queryType==='drafts'">טיוטות</span>
   &nbsp;
   <button class="btn btn-default" ng-show="orderListModel.queryType==='sales'"
           ng-click="orderListModel.newOrder()">חדש</button>
@@ -40,7 +41,10 @@
       <span>  עתידיים </span>
       <input type="radio" ng-model="orderListModel.queryType" value="future"
                                      ng-change="orderListModel.setQuery()">
-     <span>חשבוניות </span>
+        <span>טיוטות</span>
+          <input type="radio" ng-model="orderListModel.queryType" value="drafts"
+                 ng-change="orderListModel.setQuery()">
+       <span>חשבוניות </span>
       <input type="radio" ng-model="orderListModel.queryType" value="invoices"
              ng-change="orderListModel.setQuery()">
        <span>תבניות </span>
@@ -66,13 +70,23 @@
                 ng-hide="orderListModel.filterByCustomer.id">
           סינון לפי לקוח
         </button>
+        <span ng-hide="orderListModel.queryType==='drafts'">
         <span>סטטוס אירוע: </span>
         <select ng-model="orderListModel.filterByStatus"
                 ng-change="orderListModel.setStatusFilter()"
-                ng-options="orderStatus.name for orderStatus in orderListModel.orderStatuses">
+                ng-options="orderStatus.name for orderStatus  in orderListModel.orderStatuses">
             <option value=""></option>
           </select>
-      </td>
+            </span>
+        <span ng-show="orderListModel.queryType==='drafts'">
+        <span>סטטוס טיוטה: </span>
+        <select ng-model="orderListModel.filterByDraftStatus"
+                ng-change="orderListModel.setStatusFilter()"
+                ng-options="draftStatus.name for draftStatus in orderListModel.draftStatuses">
+            <option value=""></option>
+          </select>
+            </span>
+    </td>
     <td class="hidden-xs" ng-hide="orderListModel.isProcessing" style="width: 20%;text-align: left">
        <span>מוצגים</span>
       <span>{{orderListModel.noOfDisplayedOrders}}</span>

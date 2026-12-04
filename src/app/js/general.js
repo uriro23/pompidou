@@ -1,7 +1,7 @@
 'use strict';
 
 angular.module('myApp')
-  .controller('GeneralCtrl', function ($scope, $state, $modal, api, orderService) {
+  .controller('GeneralCtrl', function ($scope, $state, $modal, $rootScope, api, orderService) {
 
     // references to members of parent order controller
     //objects
@@ -161,6 +161,38 @@ angular.module('myApp')
       });
     };
 
+    this.saveAsDraft = function () {
+      var draft = api.initDraft();
+      draft.properties.contact = this.order.properties.contact;
+      draft.properties.eventName = this.order.properties.eventName;
+      draft.properties.eventTime = this.order.properties.eventTime;
+      draft.properties.eventDate = this.order.properties.eventDate;
+      draft.properties.vatRate = this.order.properties.vatRate;
+      draft.properties.deliveryLocation = this.order.properties.deliveryLocation;
+      draft.properties.includeRemarksInBid = this.order.properties.includeRemarksInBid;
+      draft.properties.header = this.order.properties.header;
+      draft.properties.isBusinessEvent = this.order.properties.isBusinessEvent;
+      draft.properties.isDateUnknown = this.order.properties.isDateUnknown;
+      draft.properties.remarks = this.order.properties.remarks;
+      draft.properties.activeQuote = this.order.properties.activeQuote;
+      draft.properties.quotes = this.order.properties.quotes;
+      draft.properties.version = this.order.properties.version;
+      draft.properties.referralSource = this.order.properties.referralSource;
+      draft.properties.noOfParticipants = this.order.properties.noOfParticipants;
+      draft.properties.customer = this.order.properties.customer;
+      draft.properties.children = this.order.properties.children;
+      draft.properties.isExitTimeExplicit = this.order.properties.isExitTimeExplicit;
+      draft.properties.tasks = this.order.properties.tasks;
+      draft.properties.taskDetails = this.order.properties.taskDetails;
+      draft.properties.taskData = this.order.properties.taskData;
+      draft.properties.referrer = this.order.properties.referrer;
+      draft.properties.eventTimeRange = this.order.properties.eventTimeRange;
+      draft.properties.isWholesaleEvent = this.order.properties.isWholesaleEvent;
+      draft.properties.createdBy = $rootScope.username;
+      draft.properties.draftStatus = 1; // created
+      api.saveObj(draft);
+      alert('האירוע נשמר כטיוטה');
+    };
 
   })
 

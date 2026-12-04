@@ -2,7 +2,7 @@
 
 /* Controllers */
 angular.module('myApp')
-   .controller('OrderListCtrl', function ($rootScope, $state, $scope, $modal,
+   .controller('OrderListCtrl', function ($rootScope, $state, $scope, $modal, $timeout,
                                           api, lov, orderService, dater, queryType, customers,
                                           referralSources, cancelReasons,
                                           recentOpenings, recentClosings, colors, config) {
@@ -66,7 +66,8 @@ angular.module('myApp')
           return (!that.filterByCustomer.id ||
             ord.properties.customer === that.filterByCustomer.id ||
             ord.properties.contact === that.filterByCustomer.id) &&
-            (!that.filterByStatus || ord.properties.orderStatus === that.filterByStatus.id)
+              (!that.filterByStatus || ord.properties.orderStatus === that.filterByStatus.id) &&
+              (!that.filterByDraftStatus || ord.properties.draftStatus === that.filterByDraftStatus.id)
         });
 
       if (!this.isIncludecanceled) {
@@ -123,9 +124,16 @@ angular.module('myApp')
               fetchedOrder.view.customer.properties.homePhone ? fetchedOrder.view.customer.properties.homePhone :
                 fetchedOrder.view.customer.properties.workPhone ? fetchedOrder.view.customer.properties.workPhone : undefined;
         }
-        fetchedOrder.view.orderStatus = lov.orderStatuses.filter(function (stat) {
-          return stat.id === fetchedOrder.properties.orderStatus;
-        })[0];
+        if (typeof (fetchedOrder.properties.orderStatus) !== 'undefined') {
+          fetchedOrder.view.orderStatus = lov.orderStatuses.filter(function (stat) {
+            return stat.id === fetchedOrder.properties.orderStatus;
+          })[0];
+        }
+        if (typeof(fetchedOrder.properties.draftStatus) !== 'undefined') {
+          fetchedOrder.view.draftStatus = lov.draftStatuses.filter(function (stat) {
+            return stat.id === fetchedOrder.properties.draftStatus;
+          })[0];
+        }
         if (fetchedOrder.properties.color) {
           fetchedOrder.view.color = that.colors.filter(function (color) {
             return color.tId === fetchedOrder.properties.color;
@@ -153,8 +161,11 @@ angular.module('myApp')
         } else {
           fetchedOrder.view.isInvoiceDone = false;
         }
+        if (fetchedOrder.view.orderStatus) { // readOnly rlevant only for orders, not drafts
           fetchedOrder.view.isReadOnly = fetchedOrder.properties.eventDate < dater.today() ||
-                                        fetchedOrder.view.orderStatus.id === 6;
+              fetchedOrder.view.orderStatus.id === 6;
+        }
+
       });
       this.noOfFetchedOrders = fetchedOrders.length;
       this.filterOrders();
@@ -174,7 +185,7 @@ angular.module('myApp')
       var that = this;
       this.orders = [];
       var fieldList = [
-        'orderStatus','noOfParticipants','eventDate','isDateUnknown',
+        'orderStatus','draftStatus','noOfParticipants','eventDate','isDateUnknown',
         'customer','eventTime','number', 'referralSource', 'cancelReason','cancelReasonText',
         'exitTime','template','remarks','header', 'activities', 'tasks', 'taskData', 'color',
         'createdBy', 'isWholesaleEvent'
@@ -239,6 +250,12 @@ angular.module('myApp')
               that.enrichOrders();
             });
           break;
+        case "drafts":
+          api.queryAllDrafts(fieldList)
+              .then(function(drafts) {
+                fetchedOrders = drafts;
+                that.enrichOrders();
+              });
 
       }
      };
@@ -306,6 +323,11 @@ angular.module('myApp')
       }
     };
 
+    this.setDraftStatus = function (draft) {
+      orderService.setDraftStatus(draft);
+      api.saveObj(draft);
+    }
+
     this.setInvoiceDone = function (order) {
       var invoiceTask = order.properties.tasks.filter(function(task) {
         return task.tId === 16; // !!! tId of invoice task  -- don't move it !!!
@@ -352,13 +374,18 @@ angular.module('myApp')
     }
     this.filterByCustomer = {};
     this.orderStatuses = lov.orderStatuses;
+    this.draftStatuses = lov.draftStatuses;
     if (queryType > '2000' && queryType < '3000') {
       this.queryType = 'year';
       this.queryYear = Number(queryType);
     }  else {
       this.queryType = queryType;
     }
-    this.doQuery();
+    if (this.queryType === 'drafts') {
+      this.filterByDraftStatus = this.draftStatuses[0];
+      this.setStatusFilter();
+    }
+     this.doQuery();
     })
 
   .controller('OrderTableCtrl', function($scope, $modal, api, dater) {

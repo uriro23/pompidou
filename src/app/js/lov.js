@@ -260,6 +260,21 @@ angular.module('myApp')
       }
     ],
 
+    draftStatuses: [
+      {
+        id: 1,
+        name: 'נוצרה'
+      },
+      {
+        id: 2,
+        name: 'טופלה'
+      },
+      {
+        id: 9,
+        name: 'בוטלה'
+      }
+    ],
+
     eventTimeRanges: [
       {
         id: 0,

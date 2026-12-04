@@ -2,8 +2,11 @@
   <div ng-hide="orderTableModel.queryType==='templates'">
 <table class="table table-hover table-responsive" style="width: 99%">
   <thead ng-hide="orderTableModel.isProcessing">
-  <th style="width:3%">מס'</th>
-  <th ng-show="orderTableModel.queryType==='sales'" style="width:3%">נוצר</th>
+  <th style="width:3%" ng-hide="orderTableModel.queryType==='drafts'">מס'</th>
+  <th ng-show="orderTableModel.queryType==='sales'"
+      style="width:3%">נוצר</th>
+  <th ng-show="orderTableModel.queryType==='drafts'"
+      style="width:6%">נוצר</th>
   <th style="width: 11%">תאריך</th>
   <th ng-show="orderTableModel.queryType==='future'" style="width: 4%">מסירה</th>
   <th class="hidden-xs" ng-show="orderTableModel.queryType==='future'" style="width: 4%">יציאה</th>
@@ -39,18 +42,23 @@
                         order.view.orderStatus.id===2?'bg-warning':
                         (order.view.orderStatus.id>=3 && order.view.orderStatus.id<=5)?'bg-success':
                         order.view.orderStatus.id===6?'active cancel':null">
-     <td ng-hide="orderTableModel.isDisableLink">
+     <td ng-hide="orderTableModel.isDisableLink || orderTableModel.queryType==='drafts'">
       <a  ng-href="#/editOrderView/{{order.id}}/0">
         {{order.properties.number}}
       </a>
     </td>
-    <td ng-show="orderTableModel.isDisableLink">
+    <td ng-show="orderTableModel.isDisableLink && orderTableModel.queryType!=='drafts'">
       {{order.properties.number}}
     </td>
-    <td ng-show="orderTableModel.queryType==='sales'">
-      {{order.createdAt | date: 'dd/MM'}}
-    </td>
-    <td ng-hide="order.properties.isDateUnknown">
+      <td ng-show="orderTableModel.queryType==='sales'">
+          {{order.createdAt | date: 'dd/MM'}}
+      </td>
+      <td ng-show="orderTableModel.queryType==='drafts'">
+          <a  ng-href="#/orderFromDraftView/{{order.id}}">
+            {{order.createdAt | date: 'dd/MM HH:mm'}}
+          </a>
+      </td>
+      <td ng-hide="order.properties.isDateUnknown">
       {{order.properties.eventDate | date: 'EEE dd/MM/yy'}}
     </td>
     <td ng-show="order.properties.isDateUnknown">
@@ -87,6 +95,7 @@
     <td ng-show="order.properties.isWholesaleEvent">
         <img src="app/img/shop.png">
     </td>
+      <span ng-hide="orderTableModel.queryType==='drafts'">
     <td ng-show="order.view.orderStatus.id === 0">
       {{order.view.referralSource.label}}
     </td>
@@ -96,7 +105,12 @@
    <td ng-show="order.view.orderStatus.id > 0 && order.view.orderStatus.id < 6">
       {{order.properties.header.title}}
     </td>
-    <!-- case 1: updateable, all required fields present, coordination call performed -->
+      </span>
+      <td ng-show="orderTableModel.queryType==='drafts'">
+          {{order.properties.header.title}}
+      </td>
+
+      <!-- case 1: updateable, all required fields present, coordination call performed -->
     <td class="hidden-xs"
         ng-show="(orderTableModel.queryType==='future' ||
                  orderTableModel.queryType==='sales') &&
@@ -189,9 +203,18 @@
     </td>
     <!-- case 9: non updateable, non executive queries -->
     <td ng-hide="orderTableModel.queryType==='future'||
-                  orderTableModel.queryType==='sales'">
+                  orderTableModel.queryType==='sales' ||
+                  orderTableModel.queryType==='drafts'">
       {{order.view.orderStatus.name}}
     </td>
+      <!-- case 10: updateable, drafts -->
+      <td ng-show="orderTableModel.queryType==='drafts'">
+          <select ng-model="order.view.draftStatus"
+                  ng-change="orderListModel.setDraftStatus(order)"
+                  ng-options=
+                          "draftStatus.name for draftStatus in orderListModel.draftStatuses"
+          ></select>
+      </td>
     <td ng-show="orderTableModel.isOrderNumbers && orderTableModel.queryType==='future'">
       {{order.view.color.tId}}
     </td>

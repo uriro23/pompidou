@@ -249,8 +249,35 @@ angular.module('myApp')
     var orderNumQuery = new Parse.Query(OrderNum);
     return query(orderNumQuery);
   };
+  
+  // Draft
+  // -----
+  
+  var Draft = Parse.Object.extend("Draft");
+  
+  this.initDraft = function () {
+    var t = new Draft();
+    t.properties = angular.copy(t.attributes);
+    return t;
+  };
 
-  // Bid
+    this.queryDraft = function (id) {
+      var draftQuery = new Parse.Query(Draft);
+      draftQuery.equalTo('objectId', id);
+      return query(draftQuery);
+    };
+
+    this.queryAllDrafts = function (fields) {
+      var draftQuery = new Parse.Query(Draft);
+      if (fields) {
+        draftQuery.select(fields);
+      }
+      return query(draftQuery);
+    };
+
+
+
+    // Bid
   // -----
 
   var Bid = Parse.Object.extend("Bid");

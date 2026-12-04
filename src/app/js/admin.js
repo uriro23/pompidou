@@ -115,6 +115,8 @@ angular.module('myApp')
     this.newUser = function () {
       this.isNewUser = true;
       this.user = api.initUser();
+      console.log('user object:');
+      console.log(this.user);
     };
 
     this.createUser = function () {

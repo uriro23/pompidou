@@ -154,7 +154,11 @@ angular.module('myApp')
           this.user.attributes.username !== this.order.properties.createdBy) {
         alert('אינך יכול לעדכן אירוע שלא אתה יצרת');
       } else {
-        orderService.saveOrder(this.order);
+        if ($state.current.name === 'orderFromDraft') {
+          orderService.saveOrder(this.order, currentOrder);  // currentOrder is the draft upon which the order is based
+        } else {
+          orderService.saveOrder(this.order);
+        }
       }
     };
 
@@ -167,7 +171,9 @@ angular.module('myApp')
       view.errors = {};
       view.changes = {};
       orderService.setDescChangeActions(this.order, this.descChangeActions); // initialize object for drop down in all items
-      if ($state.current.name === 'editOrder' || $state.current.name === 'dupOrder') {  // existing order
+      if ($state.current.name === 'editOrder'
+          || $state.current.name === 'dupOrder'
+          || $state.current.name === 'orderFromDraft') {  // existing order
         view.quote = attr.quotes[attr.activeQuote]; // load active quote
         if (view.quote && view.quote.endBoxType) {
           view.quote.endBoxType = menuTypes.filter(function (obj) { // so select in quoteParams will work
@@ -414,6 +420,7 @@ angular.module('myApp')
     var that = this;
     this.isNewOrder = $state.current.name === 'newOrder'||
                       $state.current.name === 'dupOrder' ||
+                      $state.current.name === 'orderFromDraft' ||
                       $state.current.name === 'newOrderByCustomer'; // used for view heading
     this.readOnly = {is:false}; // declared as object so it will be shared by ref among controllers
     this.bidTextTypes = bidTextTypes;
@@ -468,26 +475,31 @@ angular.module('myApp')
       if(this.order.view.quote && !this.order.view.quote.advance) {
         this.order.view.quote.advance = 0;   // to avoid NaN results on balance for old orders
       }
-    } else if ($state.current.name === 'dupOrder') {
+    } else if ($state.current.name === 'dupOrder' || $state.current.name === 'orderFromDraft') {
       $rootScope.title = 'אירוע חדש';
       this.order = api.initOrder();
       this.order.properties = angular.copy(currentOrder.properties);
+      this.order.properties.draftStatus = undefined;
       this.order.properties.createdBy = this.user.attributes.username;
       this.order.properties.orderStatus = 0;  // set to proposal
-      this.order.properties.isDateUnknown = true;
-      this.order.properties.eventDate = new Date(2199,11,31,0,0,0,0);
-      this.order.properties.eventTime = undefined;
-      this.order.properties.exitTime = undefined;
+      if ($state.current.name === 'dupOrder') {
+        this.order.properties.isDateUnknown = true;
+        this.order.properties.eventDate = new Date(2199, 11, 31, 0, 0, 0, 0);
+        this.order.properties.eventTime = undefined;
+        this.order.properties.exitTime = undefined;
+        this.order.properties.taskData = {};
+      }
       this.order.properties.bidDate = undefined;
       this.order.properties.closingDate = undefined;
       this.order.properties.activities = [];
-      this.order.properties.taskData = {};
       if (this.order.properties.quotes) {
         this.showSummary.is = new Boolean(this.order.properties.quotes.length);
       }
-      var activity = 'האירוע נוצר בשכפול אירוע '+currentOrder.properties.number+
-          ' מתאריך '+new Intl.DateTimeFormat('en-US').format(currentOrder.properties.eventDate);
-      this.order.properties.activities.splice(0,0,{date: new Date(), text: activity});
+        var activity = $state.current.name === 'dupOrder' ? 'האירוע נוצר בשכפול אירוע ' + currentOrder.properties.number +
+            ' מתאריך ' + new Intl.DateTimeFormat('en-US').format(currentOrder.properties.eventDate)
+            : 'האירוע נוצר מטיוטה שנוצרה בתאריך ' +
+             new Intl.DateTimeFormat('en-US').format(currentOrder.createdAt);
+        this.order.properties.activities.splice(0,0,{date: new Date(), text: activity});
       // initialize employee bonuses array
       this.order.properties.empBonuses = angular.copy(pRoles);
       this.order.properties.empBonuses.forEach(function(role) {
@@ -498,8 +510,7 @@ angular.module('myApp')
           role.employee = temp[0];
         }
       });
-
-      this.setupOrderView();
+        this.setupOrderView();
         if (this.order.properties.quotes.length) {
           this.isActiveQuoteTab = true;
         } else {

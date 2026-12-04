@@ -222,10 +222,12 @@ angular.module('myApp')
 
 
 
-    this.saveOrder = function (order) {
+    this.saveOrder = function (order, draft) {  // draft upon which order is based (if relevant)
 
       var thisOrder = order.properties;
       var view = order.view;
+
+      var savedOrder;
 
       // check if any quote has been created
       if (thisOrder.quotes.length===0) {
@@ -359,6 +361,7 @@ angular.module('myApp')
       //  we do this in 4 steps by chaining 'then's
       if ($state.current.name === 'newOrder' ||
           $state.current.name === 'dupOrder' ||
+          $state.current.name === 'orderFromDraft' ||
           $state.current.name === 'newOrderByCustomer') {
         var that = this;
         //  I. query OrderNum class containing single counter object
@@ -374,16 +377,24 @@ angular.module('myApp')
             that.setupOrderHeader(order.properties);
             return api.saveObj(order);
           })
-          //  IV. change state to editOrder
-          .then(function (ord) {
+            // IV. change draft status (if relevant)
+            .then(function(ord) {
+              savedOrder = ord;
+              if (draft) {
+                draft.properties.draftStatus = 2; // processed
+                return api.saveObj(draft);
+              }
+            })
+          //  V. change state to editOrder
+          .then(function (order) {
             window.onbeforeunload = function () {
             };
             window.onblur = function () {
             };
             $rootScope.menuStatus = 'show';
             //  backup order for future cancel
-            order.backupOrderAttr = angular.copy(order.properties);
-            $state.go('editOrder', {id: ord.id, isFromNew: 1});
+            order.backupOrderAttr = angular.copy(savedOrder.properties);
+            $state.go('editOrder', {id: savedOrder.id, isFromNew: 1});
           });
       } else {  // not new order
         this.setupOrderHeader(order.properties);
@@ -649,6 +660,10 @@ angular.module('myApp')
         order.properties.orderStatus = order.view.orderStatus.id;
       }
     };
+
+    this.setDraftStatus = function (draft) {
+      draft.properties.draftStatus = draft.view.draftStatus.id;
+    }
 
     this.horizonDate = function() {
       var horizon = [6,5,4,3,4,3,2];

@@ -190,67 +190,127 @@ config(function($stateProvider, $urlRouterProvider) {
         }]
       }
     })
-    .state('dupOrder', {
-      url: '/dupOrderView/:basedOnId',
-      templateUrl: 'app/partials/order.html',
-      controller: 'OrderCtrl as orderModel',
-      resolve: {
-        currentOrder: ['$stateParams', 'api', function ($stateParams, api) {
-          return api.queryOrder($stateParams.basedOnId).then(function (objs) {
-            return objs[0];
-          });
-        }],
-        isFromNew: [function () {
-          return 0;
-        }],
-        customer: [function () {
-          return null;
-        }],
-        measurementUnits: ['measurementUnitsPromise', function (measurementUnitsPromise) {
-          return measurementUnitsPromise;
-        }],
-        discountCauses: ['discountCausesPromise', function (discountCausesPromise) {
-          return discountCausesPromise;
-        }],
-        referralSources: ['referralSourcesPromise', function (referralSourcesPromise) {
-          return referralSourcesPromise;
-        }],
-        cancelReasons: ['cancelReasonsPromise', function (cancelReasonsPromise) {
-          return cancelReasonsPromise;
-        }],
-        menuTypes: ['menuTypesPromise', function (menuTypesPromise) {
-          return menuTypesPromise;
-        }],
-        colors: ['colorsPromise', function (colorsPromise) {
-          return colorsPromise;
-        }],
-       taskTypes: ['taskTypesPromise', function (taskTypesPromise) {
-          return taskTypesPromise;
-        }],
-        taskDetails: ['taskDetailsPromise', function (taskDetailsPromise) {
-          return taskDetailsPromise;
-        }],
-        phases: ['phasesPromise', function (phasesPromise) {
-          return phasesPromise;
-        }],
-        employees: ['employeesPromise', function (employeesPromise) {
-          return employeesPromise;
-        }],
-        pRoles: ['pRolesPromise', function (pRolesPromise) {
-          return pRolesPromise;
-        }],
-        config: ['configPromise', function (configPromise) {
-          return configPromise;
-        }],
-        categories: ['categoriesPromise', function (categoriesPromise) {
-          return categoriesPromise;
-        }],
+      .state('dupOrder', {
+        url: '/dupOrderView/:basedOnId',
+        templateUrl: 'app/partials/order.html',
+        controller: 'OrderCtrl as orderModel',
+        resolve: {
+          currentOrder: ['$stateParams', 'api', function ($stateParams, api) {
+            return api.queryOrder($stateParams.basedOnId).then(function (objs) {
+              return objs[0];
+            });
+          }],
+          isFromNew: [function () {
+            return 0;
+          }],
+          customer: [function () {
+            return null;
+          }],
+          measurementUnits: ['measurementUnitsPromise', function (measurementUnitsPromise) {
+            return measurementUnitsPromise;
+          }],
+          discountCauses: ['discountCausesPromise', function (discountCausesPromise) {
+            return discountCausesPromise;
+          }],
+          referralSources: ['referralSourcesPromise', function (referralSourcesPromise) {
+            return referralSourcesPromise;
+          }],
+          cancelReasons: ['cancelReasonsPromise', function (cancelReasonsPromise) {
+            return cancelReasonsPromise;
+          }],
+          menuTypes: ['menuTypesPromise', function (menuTypesPromise) {
+            return menuTypesPromise;
+          }],
+          colors: ['colorsPromise', function (colorsPromise) {
+            return colorsPromise;
+          }],
+          taskTypes: ['taskTypesPromise', function (taskTypesPromise) {
+            return taskTypesPromise;
+          }],
+          taskDetails: ['taskDetailsPromise', function (taskDetailsPromise) {
+            return taskDetailsPromise;
+          }],
+          phases: ['phasesPromise', function (phasesPromise) {
+            return phasesPromise;
+          }],
+          employees: ['employeesPromise', function (employeesPromise) {
+            return employeesPromise;
+          }],
+          pRoles: ['pRolesPromise', function (pRolesPromise) {
+            return pRolesPromise;
+          }],
+          config: ['configPromise', function (configPromise) {
+            return configPromise;
+          }],
+          categories: ['categoriesPromise', function (categoriesPromise) {
+            return categoriesPromise;
+          }],
           bidTextTypes: ['bidTextTypesPromise', function (bidTextTypesPromise) {
-          return bidTextTypesPromise;
-        }]
-      }
-    })
-    .state('editOrder', {
+            return bidTextTypesPromise;
+          }]
+        }
+      })
+      .state('orderFromDraft', {
+        url: '/orderFromDraftView/:basedOnId',
+        templateUrl: 'app/partials/order.html',
+        controller: 'OrderCtrl as orderModel',
+        resolve: {
+          currentOrder: ['$stateParams', 'api', function ($stateParams, api) {
+            return api.queryDraft($stateParams.basedOnId).then(function (objs) {
+              return objs[0];
+            });
+          }],
+          isFromNew: [function () {
+            return 0;
+          }],
+          customer: [function () {
+            return null;
+          }],
+          measurementUnits: ['measurementUnitsPromise', function (measurementUnitsPromise) {
+            return measurementUnitsPromise;
+          }],
+          discountCauses: ['discountCausesPromise', function (discountCausesPromise) {
+            return discountCausesPromise;
+          }],
+          referralSources: ['referralSourcesPromise', function (referralSourcesPromise) {
+            return referralSourcesPromise;
+          }],
+          cancelReasons: ['cancelReasonsPromise', function (cancelReasonsPromise) {
+            return cancelReasonsPromise;
+          }],
+          menuTypes: ['menuTypesPromise', function (menuTypesPromise) {
+            return menuTypesPromise;
+          }],
+          colors: ['colorsPromise', function (colorsPromise) {
+            return colorsPromise;
+          }],
+          taskTypes: ['taskTypesPromise', function (taskTypesPromise) {
+            return taskTypesPromise;
+          }],
+          taskDetails: ['taskDetailsPromise', function (taskDetailsPromise) {
+            return taskDetailsPromise;
+          }],
+          phases: ['phasesPromise', function (phasesPromise) {
+            return phasesPromise;
+          }],
+          employees: ['employeesPromise', function (employeesPromise) {
+            return employeesPromise;
+          }],
+          pRoles: ['pRolesPromise', function (pRolesPromise) {
+            return pRolesPromise;
+          }],
+          config: ['configPromise', function (configPromise) {
+            return configPromise;
+          }],
+          categories: ['categoriesPromise', function (categoriesPromise) {
+            return categoriesPromise;
+          }],
+          bidTextTypes: ['bidTextTypesPromise', function (bidTextTypesPromise) {
+            return bidTextTypesPromise;
+          }]
+        }
+      })
+      .state('editOrder', {
       url: '/editOrderView/:id/:isFromNew',
       templateUrl: 'app/partials/order.html',
       controller: 'OrderCtrl as orderModel',

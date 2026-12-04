@@ -92,15 +92,20 @@
               ng-show="!generalModel.order.view.isChanged && generalModel.order.id">
         שכפל אירוע
       </button>
-
     </td>
-   <td>
+    <td>
       <button class="btn btn-warning btn-sm"
               ng-click="generalModel.deleteOrder()"
               ng-show="generalModel.order.id">
         מחק אירוע
       </button>
-
+    </td>
+    <td>
+      <button class="btn btn-default btn-sm"
+              ng-click="generalModel.saveAsDraft()"
+              ng-show="generalModel.order.id">
+        שמור כטיוטה
+      </button>
     </td>
   </tr>
 </table>
